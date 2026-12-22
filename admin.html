@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IQRA MARKET — Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{font-family:Arial;background:#f5f5f5;margin:0;padding:20px;color:#222}
+main{max-width:600px;margin:30px auto;background:white;padding:22px;border-radius:14px}
+h1{color:#176b45}
+input,button,select{width:100%;padding:13px;margin:8px 0;box-sizing:border-box;border:1px solid #ddd;border-radius:8px;font-size:16px}
+button{background:#176b45;color:white;border:0;font-weight:bold}
+.book{padding:12px;border-bottom:1px solid #ddd}
+.delete{background:#b42318}
+#panel{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>IQRA MARKET</h1>
+<p>Admin boshqaruv paneli</p>
+
+<section id="login">
+<h3>Admin kirish</h3>
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Parol">
+<button onclick="login()">Kirish</button>
+<p id="message"></p>
+</section>
+
+<section id="panel">
+<button onclick="logout()">Chiqish</button>
+<h3>Yangi kitob qo‘shish</h3>
+<input id="title" placeholder="Kitob nomi">
+<input id="author" placeholder="Muallif">
+<select id="category">
+<option value="Islamic">Islomiy</option>
+<option value="Language">Til o‘rganish</option>
+<option value="Fiction">Badiiy</option>
+<option value="Business">Biznes</option>
+</select>
+<input id="price" type="number" placeholder="Narxi (EGP)">
+<input id="stock" type="number" placeholder="Soni">
+<input id="image" placeholder="Rasm URL (ixtiyoriy)">
+<button onclick="addBook()">Kitobni qo‘shish</button>
+<h3>Kitoblar ro‘yxati</h3>
+<div id="books"></div>
+</section>
+</main>
+
+<script>
+const SUPABASE_URL = "https://auqexzpkzmewtdgfstuy.supabase.co";
+const SUPABASE_KEY = "sb_publishable_VCdZ3sm-s84Q6Ep5IWwfSg_uKwki80w";
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+async function login(){
+ const {data,error}=await db.auth.signInWithPassword({
+  email:document.getElementById('email').value,
+  password:document.getElementById('password').value
+ });
+ if(error){document.getElementById('message').textContent=error.message;return;}
+ await checkAdmin();
+}
+async function checkAdmin(){
+ const {data:{user}}=await db.auth.getUser();
+ if(!user)return;
+ const {data,error}=await db.from('admins').select('user_id').eq('user_id',user.id).maybeSingle();
+ if(error||!data){await db.auth.signOut();document.getElementById('message').textContent='Admin ruxsati yo‘q';return;}
+ document.getElementById('login').style.display='none';
+ document.getElementById('panel').style.display='block';
+ loadBooks();
+}
+async function addBook(){
+ const book={
+  title:document.getElementById('title').value.trim(),
+  author:document.getElementById('author').value.trim(),
+  category:document.getElementById('category').value,
+  price:Number(document.getElementById('price').value),
+  stock:Number(document.getElementById('stock').value),
+  image_url:document.getElementById('image').value.trim()||null
+ };
+ if(!book.title||!Number.isFinite(book.price)||book.price<0||!Number.isInteger(book.stock)||book.stock<0){alert('Kitob nomi, narx va sonini to‘g‘ri kiriting');return;}
+ const {error}=await db.from('books').insert(book);
+ if(error){alert(error.message);return;}
+ ['title','author','price','stock','image'].forEach(id=>document.getElementById(id).value='');
+ loadBooks();
+}
+async function loadBooks(){
+ const {data,error}=await db.from('books').select('*').order('id',{ascending:false});
+ if(error){document.getElementById('books').textContent=error.message;return;}
+ document.getElementById('books').innerHTML='';
+ data.forEach(book=>{
+  const item=document.createElement('div');
+  item.className='book';
+  const name=document.createElement('strong');
+  name.textContent=book.title;
+  const details=document.createElement('p');
+  details.textContent=(book.author||'')+' — '+book.price+' EGP — Soni: '+book.stock;
+  const btn=document.createElement('button');
+  btn.className='delete';
+  btn.textContent='O‘chirish';
+  btn.onclick=()=>deleteBook(book.id);
+  item.append(name,details,btn);
+  document.getElementById('books').append(item);
+ });
+}
+async function deleteBook(id){
+ if(!confirm('Kitobni o‘chirasizmi?'))return;
+ const {error}=await db.from('books').delete().eq('id',id);
+ if(error){alert(error.message);return;}
+ loadBooks();
+}
+async function logout(){await db.auth.signOut();location.reload();}
+checkAdmin();
+</script>
+</body>
+</html>
