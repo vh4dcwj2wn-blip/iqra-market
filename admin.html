@@ -56,13 +56,21 @@ const SUPABASE_KEY = "sb_publishable_VCdZ3sm-s84Q6Ep5IWwfSg_uKwki80w";
 const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 async function login(){
+ const msg = document.getElementById('message');
+ msg.textContent = 'Tekshirilmoqda...';
+
  const {data,error}=await db.auth.signInWithPassword({
-  email:document.getElementById('email').value,
+  email:document.getElementById('email').value.trim(),
   password:document.getElementById('password').value
  });
- if(error){document.getElementById('message').textContent=error.message;return;}
+
+ if(error){
+  msg.textContent = 'Login xatosi: ' + error.message;
+  return;
+ }
+
+ msg.textContent = 'Login muvaffaqiyatli. Admin tekshirilmoqda...';
  await checkAdmin();
-document.getElementById('message').textContent = 'Login bajarildi. Admin tekshiruvi tugadi.';
 }
 async function checkAdmin(){
  const {data:{user}}=await db.auth.getUser();
