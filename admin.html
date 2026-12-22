@@ -73,10 +73,31 @@ async function login(){
  await checkAdmin();
 }
 async function checkAdmin(){
- const {data:{user}}=await db.auth.getUser();
- if(!user)return;
- const {data,error}=await db.from('admins').select('user_id').eq('user_id',user.id).maybeSingle();
- if(error||!data){await db.auth.signOut();document.getElementById('message').textContent='Admin ruxsati yo‘q';return;}
+ const msg = document.getElementById('message');
+
+ const {data:{user},error:userError} = await db.auth.getUser();
+
+ if(userError || !user){
+  msg.textContent = 'Foydalanuvchi topilmadi: ' + (userError?.message || '');
+  return;
+ }
+
+ const {data,error} = await db
+  .from('admins')
+  .select('user_id')
+  .eq('user_id',user.id)
+  .maybeSingle();
+
+ if(error){
+  msg.textContent = 'Jadval xatosi: ' + error.message;
+  return;
+ }
+
+ if(!data){
+  msg.textContent = 'Admin UID topilmadi: ' + user.id;
+  return;
+ }
+
  document.getElementById('login').style.display='none';
  document.getElementById('panel').style.display='block';
  loadBooks();
