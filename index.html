@@ -1,0 +1,460 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#263c32">
+<title>IQRA MARKET</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f7f8f6;
+ color:#25352d;
+}
+header{
+ background:#263c32;
+ color:white;
+ padding:22px 18px;
+ border-radius:0 0 22px 22px;
+}
+.top{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+.logo{font-size:25px;font-weight:bold}
+.logo span{color:#b8d5b9}
+select,button,input{
+ font:inherit;
+}
+select{
+ padding:9px;
+ border-radius:9px;
+ border:0;
+}
+.hero{padding:25px 0 10px}
+.hero h1{font-size:27px;margin:0 0 10px}
+.hero p{color:#d4dfd7;font-size:14px}
+.search{
+ width:100%;
+ padding:14px;
+ border:1px solid #ddd;
+ border-radius:12px;
+ margin:18px 0;
+ background:white;
+}
+.categories{
+ display:flex;
+ gap:9px;
+ overflow-x:auto;
+ padding-bottom:12px;
+}
+.cat{
+ border:1px solid #dce3dc;
+ background:white;
+ padding:10px 15px;
+ border-radius:20px;
+ white-space:nowrap;
+ cursor:pointer;
+}
+.cat.active{
+ background:#263c32;
+ color:white;
+}
+.container{padding:16px}
+.section-title{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:14px;
+}
+.book{
+ background:white;
+ border-radius:14px;
+ padding:10px;
+ box-shadow:0 2px 10px #00000008;
+}
+.cover{
+ height:165px;
+ border-radius:10px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-size:55px;
+ background:linear-gradient(145deg,#e4ede4,#c5d8c8);
+}
+.book h3{font-size:15px;margin:12px 0 5px}
+.author{font-size:12px;color:#879188}
+.price{font-weight:bold;margin:12px 0;color:#263c32}
+.add{
+ width:100%;
+ background:#263c32;
+ color:white;
+ border:0;
+ padding:11px;
+ border-radius:9px;
+ cursor:pointer;
+}
+.add:active{opacity:.7}
+.bottom{
+ position:sticky;
+ bottom:0;
+ background:white;
+ display:flex;
+ justify-content:space-around;
+ padding:14px;
+ box-shadow:0 -3px 15px #00000010;
+}
+.bottom button{
+ background:none;
+ border:0;
+ color:#263c32;
+ cursor:pointer;
+}
+#cart{
+ position:fixed;
+ inset:0;
+ background:#0008;
+ display:none;
+ z-index:10;
+}
+.panel{
+ background:white;
+ position:absolute;
+ bottom:0;
+ width:100%;
+ max-height:85%;
+ overflow:auto;
+ padding:22px;
+ border-radius:22px 22px 0 0;
+}
+.cart-item{
+ display:flex;
+ justify-content:space-between;
+ padding:12px 0;
+ border-bottom:1px solid #eee;
+}
+.close{
+ float:right;
+ border:0;
+ background:#eee;
+ padding:8px 13px;
+ border-radius:8px;
+}
+.checkout{
+ width:100%;
+ background:#263c32;
+ color:white;
+ border:0;
+ padding:14px;
+ border-radius:10px;
+ margin-top:15px;
+}
+.field{
+ width:100%;
+ padding:13px;
+ margin:7px 0;
+ border:1px solid #ddd;
+ border-radius:9px;
+}
+footer{
+ text-align:center;
+ padding:25px;
+ color:#879188;
+ font-size:12px;
+}
+[dir="rtl"]{text-align:right}
+@media(min-width:650px){
+ .container{max-width:850px;margin:auto}
+ .grid{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="top">
+  <div class="logo">📚 IQRA <span>MARKET</span></div>
+  <select id="language" onchange="changeLanguage()">
+   <option value="uz">🇺🇿 UZ</option>
+   <option value="ar">🇪🇬 AR</option>
+   <option value="en">🇬🇧 EN</option>
+   <option value="ru">🇷🇺 RU</option>
+  </select>
+ </div>
+ <div class="hero">
+  <h1 id="welcome">Kitoblar olamiga xush kelibsiz!</h1>
+  <p id="subtitle">Bilim sari birinchi qadam — kitob o‘qish.</p>
+ </div>
+</header>
+
+<main class="container">
+
+<input class="search" id="search"
+ placeholder="🔍 Kitob yoki muallifni qidiring..."
+ oninput="renderBooks()">
+
+<div class="categories" id="categories"></div>
+
+<div class="section-title">
+ <h2 id="catalog">Kitoblar</h2>
+ <span id="count"></span>
+</div>
+
+<div class="grid" id="books"></div>
+
+</main>
+
+<div class="bottom">
+ <button onclick="window.scrollTo({top:0,behavior:'smooth'})">🏠 <span id="home">Bosh sahifa</span></button>
+ <button onclick="openCart()">🛒 <span id="cartText">Savat</span> (<span id="cartCount">0</span>)</button>
+</div>
+
+<div id="cart">
+ <div class="panel">
+  <button class="close" onclick="closeCart()">✕</button>
+  <h2 id="cartTitle">Sizning savatingiz</h2>
+  <div id="cartItems"></div>
+  <h3 id="total">Jami: 0 EGP</h3>
+
+  <h3 id="orderTitle">Buyurtma ma'lumotlari</h3>
+  <input class="field" id="customer" placeholder="Ismingiz">
+  <input class="field" id="phone" placeholder="Telefon raqamingiz">
+  <input class="field" id="address" placeholder="Yetkazib berish manzili">
+
+  <select class="field" id="delivery">
+   <option value="Courier">Kuryer</option>
+   <option value="Post">Pochta</option>
+   <option value="Pickup">Olib ketish</option>
+  </select>
+
+  <select class="field" id="payment">
+   <option value="Cash">Naqd pul</option>
+   <option value="Card">Karta</option>
+  </select>
+
+  <button class="checkout" onclick="submitOrder()" id="orderButton">
+   Buyurtma berish
+  </button>
+ </div>
+</div>
+
+<footer>
+ IQRA MARKET © 2026
+ <p>Books • Knowledge • Culture</p>
+</footer>
+
+<script>
+const translations={
+ uz:{
+  welcome:"Kitoblar olamiga xush kelibsiz!",
+  subtitle:"Bilim sari birinchi qadam — kitob o‘qish.",
+  search:"🔍 Kitob yoki muallifni qidiring...",
+  catalog:"Kitoblar",home:"Bosh sahifa",cart:"Savat",
+  cartTitle:"Sizning savatingiz",empty:"Savatingiz bo‘sh",
+  total:"Jami",orderTitle:"Buyurtma ma'lumotlari",
+  customer:"Ismingiz",phone:"Telefon raqamingiz",
+  address:"Yetkazib berish manzili",order:"Buyurtma berish",
+  success:"Buyurtmangiz tayyorlandi! Hozircha demo rejim.",
+  categories:["Barchasi","Diniy","Til o‘rganish","Badiiy","Biznes"],
+  add:"Savatga qo‘shish"
+ },
+ ar:{
+  welcome:"مرحباً بكم في عالم الكتب!",
+  subtitle:"الكتاب هو بداية طريق المعرفة.",
+  search:"🔍 ابحث عن كتاب أو مؤلف...",
+  catalog:"الكتب",home:"الرئيسية",cart:"السلة",
+  cartTitle:"سلة التسوق",empty:"السلة فارغة",
+  total:"الإجمالي",orderTitle:"بيانات الطلب",
+  customer:"الاسم",phone:"رقم الهاتف",
+  address:"عنوان التوصيل",order:"إتمام الطلب",
+  success:"تم إعداد طلبك! الوضع تجريبي حالياً.",
+  categories:["الكل","ديني","لغات","روايات","أعمال"],
+  add:"أضف إلى السلة"
+ },
+ en:{
+  welcome:"Welcome to the world of books!",
+  subtitle:"Reading is the first step towards knowledge.",
+  search:"🔍 Search books or authors...",
+  catalog:"Books",home:"Home",cart:"Cart",
+  cartTitle:"Your Shopping Cart",empty:"Your cart is empty",
+  total:"Total",orderTitle:"Order Information",
+  customer:"Your name",phone:"Phone number",
+  address:"Delivery address",order:"Place Order",
+  success:"Your order is prepared! Demo mode for now.",
+  categories:["All","Islamic","Languages","Fiction","Business"],
+  add:"Add to Cart"
+ },
+ ru:{
+  welcome:"Добро пожаловать в мир книг!",
+  subtitle:"Чтение — первый шаг к знаниям.",
+  search:"🔍 Поиск книг или авторов...",
+  catalog:"Книги",home:"Главная",cart:"Корзина",
+  cartTitle:"Ваша корзина",empty:"Корзина пуста",
+  total:"Итого",orderTitle:"Информация о заказе",
+  customer:"Ваше имя",phone:"Номер телефона",
+  address:"Адрес доставки",order:"Оформить заказ",
+  success:"Ваш заказ подготовлен! Пока демо-режим.",
+  categories:["Все","Религия","Языки","Художественные","Бизнес"],
+  add:"В корзину"
+ }
+};
+
+const books=[
+ {id:1,title:"Riyozus Solihin",author:"Imom Navaviy",price:180,cat:1,emoji:"📗"},
+ {id:2,title:"Qur'oni Karim",author:"Muqaddas kitob",price:250,cat:1,emoji:"📖"},
+ {id:3,title:"English Grammar",author:"Raymond Murphy",price:320,cat:2,emoji:"📘"},
+ {id:4,title:"Atomic Habits",author:"James Clear",price:290,cat:4,emoji:"📙"},
+ {id:5,title:"The Alchemist",author:"Paulo Coelho",price:220,cat:3,emoji:"📕"},
+ {id:6,title:"Arabic for Beginners",author:"Learning Series",price:190,cat:2,emoji:"📔"}
+];
+
+let lang="uz";
+let category=0;
+let cart=JSON.parse(localStorage.getItem("iqraCart")||"[]");
+
+function money(n){
+ return n.toLocaleString("en-US")+" EGP";
+}
+
+function changeLanguage(){
+ lang=document.getElementById("language").value;
+ document.documentElement.lang=lang;
+ document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ const t=translations[lang];
+ welcome.textContent=t.welcome;
+ subtitle.textContent=t.subtitle;
+ search.placeholder=t.search;
+ catalog.textContent=t.catalog;
+ home.textContent=t.home;
+ cartText.textContent=t.cart;
+ cartTitle.textContent=t.cartTitle;
+ orderTitle.textContent=t.orderTitle;
+ customer.placeholder=t.customer;
+ phone.placeholder=t.phone;
+ address.placeholder=t.address;
+ orderButton.textContent=t.order;
+ renderCategories();
+ renderBooks();
+}
+
+function renderCategories(){
+ const t=translations[lang];
+ categories.innerHTML=t.categories.map((name,i)=>
+ `<button class="cat ${category===i?'active':''}"
+ onclick="setCategory(${i})">${name}</button>`
+ ).join("");
+}
+
+function setCategory(i){
+ category=i;
+ renderCategories();
+ renderBooks();
+}
+
+function renderBooks(){
+ const q=search.value.toLowerCase();
+ const filtered=books.filter(b=>
+ (category===0||b.cat===category)&&
+ (b.title.toLowerCase().includes(q)||
+ b.author.toLowerCase().includes(q))
+ );
+ count.textContent=filtered.length;
+ booksElement(filtered);
+}
+
+function booksElement(items){
+ booksContainer=document.getElementById("books");
+ booksContainer.innerHTML=items.map(b=>`
+ <div class="book">
+  <div class="cover">${b.emoji}</div>
+  <h3>${b.title}</h3>
+  <div class="author">${b.author}</div>
+  <div class="price">${money(b.price)}</div>
+  <button class="add" onclick="addToCart(${b.id})">
+  ${translations[lang].add}
+  </button>
+ </div>
+ `).join("");
+}
+
+function addToCart(id){
+ const item=cart.find(x=>x.id===id);
+ if(item)item.qty++;
+ else cart.push({id,qty:1});
+ saveCart();
+}
+
+function saveCart(){
+ localStorage.setItem("iqraCart",JSON.stringify(cart));
+ cartCount.textContent=cart.reduce((s,x)=>s+x.qty,0);
+}
+
+function openCart(){
+ document.getElementById("cart").style.display="block";
+ renderCart();
+}
+function closeCart(){
+ document.getElementById("cart").style.display="none";
+}
+
+function renderCart(){
+ const box=document.getElementById("cartItems");
+ if(!cart.length){
+ box.innerHTML=translations[lang].empty;
+ total.textContent=translations[lang].total+": 0 EGP";
+ return;
+ }
+ box.innerHTML=cart.map(x=>{
+ const b=books.find(y=>y.id===x.id);
+ return `<div class="cart-item">
+ <span>${b.title} × ${x.qty}</span>
+ <b>${money(b.price*x.qty)}</b>
+ <button onclick="removeItem(${x.id})">✕</button>
+ </div>`;
+ }).join("");
+ const sum=cart.reduce((s,x)=>
+ s+books.find(b=>b.id===x.id).price*x.qty,0);
+ total.textContent=translations[lang].total+": "+money(sum);
+}
+
+function removeItem(id){
+ cart=cart.filter(x=>x.id!==id);
+ saveCart();
+ renderCart();
+}
+
+function submitOrder(){
+ if(!cart.length){
+ alert(translations[lang].empty);
+ return;
+ }
+ const name=document.getElementById("customer").value.trim();
+ const phoneNumber=document.getElementById("phone").value.trim();
+ if(!name||!phoneNumber){
+ alert("Please enter your name and phone number.");
+ return;
+ }
+ if(!document.getElementById("address").value.trim()){
+ alert("Please enter your delivery address.");
+ return;
+ }
+ alert(translations[lang].success+
+ "\n\nTo activate real orders, we need to connect the database and Telegram bot.");
+}
+
+renderCategories();
+renderBooks();
+saveCart();
+</script>
+</body>
+</html>
