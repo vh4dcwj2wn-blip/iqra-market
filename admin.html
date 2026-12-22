@@ -62,6 +62,7 @@ async function login(){
  });
  if(error){document.getElementById('message').textContent=error.message;return;}
  await checkAdmin();
+document.getElementById('message').textContent = 'Login bajarildi. Admin tekshiruvi tugadi.';
 }
 async function checkAdmin(){
  const {data:{user}}=await db.auth.getUser();
